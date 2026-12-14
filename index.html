@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Слепой тест плёночного цвета</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#1c1c1c;--panel:#252525;--panel2:#2d2d2d;--border:#3c3c3c;
+  --text:#e6e6e6;--muted:#a0a0a0;--accent:#c68b45;--accent-bg:rgba(198,139,69,.16);
+  --ok:#5ba36d;--no:#b85d5d;--radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--muted);text-underline-offset:3px}
+a:hover{color:var(--text)}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 13px;cursor:pointer;transition:border-color .12s,background .12s}
+button:hover:not(:disabled){border-color:#686868;background:#353535}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#151515;font-weight:600}
+button.primary:hover:not(:disabled){background:#d49852;border-color:#d49852}
+button.active{border-color:var(--accent);background:var(--accent-bg);color:#f3d2a4}
+.wrap{max-width:1440px;margin:0 auto;padding:14px 16px 32px}
+.start-card,.done-card{max-width:560px;margin:48px auto;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:28px 24px}
+h1{margin:0 0 10px;font-size:22px;font-weight:600}
+.muted{color:var(--muted)}
+.field{margin:16px 0}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input[type="text"]{width:100%;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:#181818;color:var(--text);font:inherit}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer;user-select:none}
+.check input{width:17px;height:17px;accent-color:var(--accent)}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.progress{height:4px;background:#2d2d2d;border-radius:2px;overflow:hidden;margin-bottom:12px}
+.progress>div{height:100%;background:var(--accent);transition:width .18s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#202020;border-bottom:1px solid var(--border);font-weight:600;font-size:14px}
+.rank-badge{font-size:12px;padding:2px 8px;border-radius:12px;background:#303030;color:var(--muted)}
+.rank-badge.r1{background:var(--accent);color:#151515}
+.rank-badge.r2{background:#525252;color:#f0f0f0}
+.rank-badge.r3{background:#2d2d2d;color:#8c8c8c}
+.img-box{position:relative;background:#141414;display:flex;align-items:center;justify-content:center;cursor:zoom-in;min-height:220px}
+.img-box img{width:100%;height:auto;max-height:58vh;object-fit:contain;display:block}
+.single-stage{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.single-tabs{display:flex;gap:6px;padding:8px;background:#202020;border-bottom:1px solid var(--border)}
+.single-tabs button{flex:1;font-weight:600}
+.single-stage .img-box img{max-height:64vh}
+.controls{margin-top:12px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.ctrl-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl-title{font-size:13px;color:var(--muted);margin-right:4px}
+.film-pill{display:inline-flex;align-items:center;gap:4px;background:#1e1e1e;border:1px solid var(--border);border-radius:var(--radius);padding:3px 6px;font-size:13px}
+.film-pill strong{margin:0 4px}
+.film-pill button{padding:4px 9px;font-size:13px;border-radius:4px}
+.film-pill button.yes{border-color:var(--ok);background:rgba(91,163,109,.22);color:#c8f0d2}
+.film-pill button.no{border-color:var(--no);background:rgba(184,93,93,.22);color:#f5c4c4}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+.hint{font-size:12px;color:var(--muted)}
+.zoom-modal{position:fixed;inset:0;background:rgba(14,14,14,.96);z-index:50;display:none;flex-direction:column}
+.zoom-modal.open{display:flex}
+.zoom-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;background:#1f1f1f;border-bottom:1px solid var(--border)}
+.zoom-body{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:flex-start;padding:12px}
+.zoom-body img{display:block;max-width:none;height:auto;margin:auto;cursor:zoom-out}
+.code-box{width:100%;min-height:76px;background:#161616;border:1px solid var(--border);border-radius:var(--radius);color:#d7d7d7;font:12px/1.4 ui-monospace,Consolas,monospace;padding:10px;resize:vertical;margin:10px 0}
+.status-ok{color:#8ad49c;font-size:14px;margin:8px 0}
+.status-warn{color:#e2b36b;font-size:14px;margin:8px 0}
+.footer{margin-top:20px;text-align:center;font-size:12px;color:var(--muted)}
+@media (max-width:860px){
+  .wrap{padding:10px 10px 24px}
+  .grid{grid-template-columns:1fr}
+  .img-box img{max-height:54vh}
+  .controls{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="zoom-modal" id="zoomModal">
+  <div class="zoom-bar">
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="muted" style="font-size:13px;margin-right:4px">1:1 просмотр:</span>
+      <button type="button" data-zoom-letter="A">A</button>
+      <button type="button" data-zoom-letter="B">B</button>
+      <button type="button" data-zoom-letter="C">C</button>
+    </div>
+    <button type="button" id="zoomClose">Закрыть (Esc)</button>
+  </div>
+  <div class="zoom-body" id="zoomBody"><img id="zoomImg" alt="1:1"></div>
+</div>
+<script src="./config.js"></script>
+<script>
+(() => {
+  const TOTAL = 15;
+  const LETTERS = ["A", "B", "C"];
+  const cfg = window.TEST_CONFIG || { testId: "local", webhookUrl: "" };
+  const STORAGE_KEY = "blind_color_test_" + cfg.testId;
+  const isMobile = () => window.innerWidth <= 860;
+
+  let state = {
+    screen: "start",
+    judge: "",
+    photographer: false,
+    scene: 0,
+    view: isMobile() ? "single" : "grid",
+    activeLetter: "A",
+    answers: Array.from({ length: TOTAL }, () => ({ rank: [], film: {} })),
+    sent: false,
+    sendError: ""
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && Array.isArray(saved.answers) && saved.answers.length === TOTAL) {
+      state = { ...state, ...saved, sendError: "" };
+    }
+  } catch {}
+
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  };
+
+  const sceneId = (i) => "scene_" + String(i + 1).padStart(2, "0");
+  const imgUrl = (i, letter) => "./blind/" + sceneId(i) + "_" + letter + ".jpg";
+
+  const preloadScene = (i) => {
+    if (i < 0 || i >= TOTAL) return;
+    for (const l of LETTERS) {
+      const im = new Image();
+      im.src = imgUrl(i, l);
+    }
+  };
+
+  const sceneComplete = (a) => a.rank.length === 3 && LETTERS.every((l) => typeof a.film[l] === "boolean");
+  const allComplete = () => state.answers.every(sceneComplete);
+
+  const pickRank = (letter) => {
+    const a = state.answers[state.scene];
+    if (a.rank.includes(letter)) return;
+    if (a.rank.length >= 3) a.rank = [];
+    a.rank.push(letter);
+    if (a.rank.length === 2) {
+      const last = LETTERS.find((l) => !a.rank.includes(l));
+      if (last) a.rank.push(last);
+    }
+    save();
+    render();
+  };
+
+  const setFilm = (letter, val) => {
+    state.answers[state.scene].film[letter] = val;
+    save();
+    render();
+  };
+
+  const buildPayload = () => ({
+    format: "blind_test_v1",
+    test_id: cfg.testId,
+    submitted_at: new Date().toISOString(),
+    judge: (state.judge || "Аноним").trim().slice(0, 48),
+    is_photographer: Boolean(state.photographer),
+    scenes: state.answers.map((a, i) => ({
+      scene: sceneId(i),
+      order: a.rank,
+      film: { A: Boolean(a.film.A), B: Boolean(a.film.B), C: Boolean(a.film.C) }
+    }))
+  });
+
+  const compactCode = () => {
+    const p = buildPayload();
+    const cleanName = p.judge.replace(/[|\r\n]/g, " ");
+    const role = p.is_photographer ? "P" : "U";
+    const items = p.scenes.map((s) => {
+      const ord = s.order.join("");
+      const fl = LETTERS.map((l) => (s.film[l] ? "1" : "0")).join("");
+      return ord + fl;
+    }).join(",");
+    return `BT1|${p.test_id}|${cleanName}|${role}|${items}`;
+  };
+
+  const zoomModal = document.getElementById("zoomModal");
+  const zoomImg = document.getElementById("zoomImg");
+  const openZoom = (letter) => {
+    state.activeLetter = letter;
+    zoomImg.src = imgUrl(state.scene, letter);
+    zoomModal.classList.add("open");
+    zoomModal.querySelectorAll("[data-zoom-letter]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.zoomLetter === letter);
+    });
+  };
+  const closeZoom = () => zoomModal.classList.remove("open");
+  document.getElementById("zoomClose").onclick = closeZoom;
+  zoomImg.onclick = closeZoom;
+  zoomModal.querySelectorAll("[data-zoom-letter]").forEach((b) => {
+    b.onclick = () => openZoom(b.dataset.zoomLetter);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (zoomModal.classList.contains("open")) {
+      if (e.key === "Escape") closeZoom();
+      if (e.key === "1") openZoom("A");
+      if (e.key === "2") openZoom("B");
+      if (e.key === "3") openZoom("C");
+      return;
+    }
+    if (state.screen !== "test") return;
+    if (e.key === "1") { state.view = "single"; state.activeLetter = "A"; render(); }
+    else if (e.key === "2") { state.view = "single"; state.activeLetter = "B"; render(); }
+    else if (e.key === "3") { state.view = "single"; state.activeLetter = "C"; render(); }
+    else if (e.key === "ArrowLeft" && state.scene > 0) { state.scene--; save(); render(); }
+    else if (e.key === "ArrowRight" && sceneComplete(state.answers[state.scene])) {
+      if (state.scene < TOTAL - 1) { state.scene++; save(); render(); }
+      else if (allComplete()) { state.screen = "done"; save(); render(); }
+    }
+  });
+
+  const app = document.getElementById("app");
+
+  const renderStart = () => {
+    const doneCount = state.answers.filter(sceneComplete).length;
+    app.innerHTML = `
+      <div class="start-card">
+        <h1>Слепой тест плёночного цвета</h1>
+        <p class="muted">15 фотографий, на каждой три варианта (A, B, C) в случайном порядке. Занимает 2–3 минуты.</p>
+        <p class="muted">На каждом кадре нужно выбрать, какой вариант больше похож на настоящую 35мм плёнку (от лучшего к худшему), и ответить «Да / Нет» по каждому варианту.</p>
+        <div class="field">
+          <label for="judgeInput">Имя или ник (необязательно)</label>
+          <input id="judgeInput" type="text" placeholder="Например, Алексей" value="${state.judge.replace(/"/g, "&quot;")}">
+        </div>
+        <div class="field">
+          <label class="check">
+            <input id="photoCheck" type="checkbox" ${state.photographer ? "checked" : ""}>
+            <span>Я фотограф / регулярно работаю с цветом</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+          <button class="primary" id="startBtn">${doneCount > 0 ? `Продолжить (${doneCount} из ${TOTAL})` : "Начать тест"}</button>
+          ${doneCount > 0 ? `<button id="resetAllBtn">Начать заново</button>` : ""}
+        </div>
+        <div class="footer"><a href="./credits.html" target="_blank" rel="noopener">Авторы фотографий и лицензии</a></div>
+      </div>`;
+    document.getElementById("judgeInput").oninput = (e) => { state.judge = e.target.value; save(); };
+    document.getElementById("photoCheck").onchange = (e) => { state.photographer = e.target.checked; save(); };
+    document.getElementById("startBtn").onclick = () => {
+      state.screen = "test";
+      save();
+      render();
+    };
+    const r = document.getElementById("resetAllBtn");
+    if (r) r.onclick = () => {
+      state.answers = Array.from({ length: TOTAL }, () => ({ rank: [], film: {} }));
+      state.scene = 0;
+      state.sent = false;
+      save();
+      render();
+    };
+  };
+
+  const rankBadge = (a, l) => {
+    const idx = a.rank.indexOf(l);
+    if (idx === -1) return `<span class="rank-badge">—</span>`;
+    return `<span class="rank-badge r${idx + 1}">${idx + 1}-е место</span>`;
+  };
+
+  const renderTest = () => {
+    const i = state.scene;
+    const a = state.answers[i];
+    const done = state.answers.filter(sceneComplete).length;
+    preloadScene(i + 1);
+
+    let stageHtml = "";
+    if (state.view === "grid") {
+      stageHtml = `<div class="grid">${LETTERS.map((l) => `
+        <div class="card">
+          <div class="card-head"><span>Вариант ${l}</span>${rankBadge(a, l)}</div>
+          <div class="img-box" data-open-zoom="${l}">
+            <img src="${imgUrl(i, l)}" alt="Вариант ${l}">
+          </div>
+        </div>`).join("")}</div>`;
+    } else {
+      stageHtml = `
+        <div class="single-stage">
+          <div class="single-tabs">
+            ${LETTERS.map((l) => `<button type="button" class="${state.activeLetter === l ? "active" : ""}" data-tab="${l}">Вариант ${l} ${a.rank.includes(l) ? `(${a.rank.indexOf(l) + 1})` : ""}</button>`).join("")}
+          </div>
+          <div class="img-box" data-open-zoom="${state.activeLetter}">
+            <img src="${imgUrl(i, state.activeLetter)}" alt="Вариант ${state.activeLetter}">
+          </div>
+        </div>`;
+    }
+
+    const nextHint = a.rank.length === 0 ? "Выбери лучший (1-е место):" : a.rank.length === 1 ? "Теперь 2-е место:" : "Порядок выбран:";
+
+    app.innerHTML = `
+      <div class="topbar">
+        <div><strong>Сцена ${i + 1} из ${TOTAL}</strong> <span class="muted">· готово ${done}/${TOTAL}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="${state.view === "grid" ? "active" : ""}" id="viewGrid">Рядом</button>
+          <button type="button" class="${state.view === "single" ? "active" : ""}" id="viewSingle">По одному (1–3)</button>
+          <button type="button" id="toStart">Старт</button>
+        </div>
+      </div>
+      <div class="progress"><div style="width:${Math.round((done / TOTAL) * 100)}%"></div></div>
+      ${stageHtml}
+      <div class="controls">
+        <div class="ctrl-group">
+          <span class="ctrl-title">${nextHint}</span>
+          ${LETTERS.map((l) => {
+            const idx = a.rank.indexOf(l);
+            return `<button type="button" class="${idx !== -1 ? "active" : ""}" data-rank="${l}">${l}${idx !== -1 ? ` · ${idx + 1}` : ""}</button>`;
+          }).join("")}
+          ${a.rank.length ? `<button type="button" id="clearRank">Сброс</button>` : ""}
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-title">Похоже на плёнку?</span>
+          ${LETTERS.map((l) => `
+            <span class="film-pill">
+              <strong>${l}</strong>
+              <button type="button" class="${a.film[l] === true ? "yes" : ""}" data-film="${l}:1">Да</button>
+              <button type="button" class="${a.film[l] === false ? "no" : ""}" data-film="${l}:0">Нет</button>
+            </span>`).join("")}
+        </div>
+      </div>
+      <div class="nav">
+        <button type="button" id="prevBtn" ${i === 0 ? "disabled" : ""}>← Назад</button>
+        <span class="hint">Клик по фото — 1:1 · Клавиши 1, 2, 3 — переключение</span>
+        <button type="button" class="primary" id="nextBtn" ${sceneComplete(a) ? "" : "disabled"}>
+          ${i === TOTAL - 1 ? "Завершить →" : "Дальше →"}
+        </button>
+      </div>
+      <div class="footer"><a href="./credits.html" target="_blank" rel="noopener">Авторы фотографий и лицензии</a></div>`;
+
+    document.getElementById("viewGrid").onclick = () => { state.view = "grid"; save(); render(); };
+    document.getElementById("viewSingle").onclick = () => { state.view = "single"; save(); render(); };
+    document.getElementById("toStart").onclick = () => { state.screen = "start"; save(); render(); };
+    app.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => { state.activeLetter = b.dataset.tab; render(); }; });
+    app.querySelectorAll("[data-open-zoom]").forEach((el) => { el.onclick = () => openZoom(el.dataset.openZoom); });
+    app.querySelectorAll("[data-rank]").forEach((b) => { b.onclick = () => pickRank(b.dataset.rank); });
+    const clr = document.getElementById("clearRank");
+    if (clr) clr.onclick = () => { a.rank = []; save(); render(); };
+    app.querySelectorAll("[data-film]").forEach((b) => {
+      b.onclick = () => {
+        const [l, v] = b.dataset.film.split(":");
+        setFilm(l, v === "1");
+      };
+    });
+    document.getElementById("prevBtn").onclick = () => { if (state.scene > 0) { state.scene--; save(); render(); } };
+    document.getElementById("nextBtn").onclick = () => {
+      if (!sceneComplete(a)) return;
+      if (state.scene < TOTAL - 1) { state.scene++; save(); render(); }
+      else { state.screen = "done"; save(); render(); }
+    };
+  };
+
+  const sendWebhook = async () => {
+    if (!cfg.webhookUrl) return;
+    state.sendError = "";
+    render();
+    try {
+      await fetch(cfg.webhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(buildPayload())
+      });
+      state.sent = true;
+      save();
+      render();
+    } catch (err) {
+      state.sendError = "Не удалось отправить автоматически — скопируй строку ниже или скачай JSON.";
+      render();
+    }
+  };
+
+  const renderDone = () => {
+    const code = compactCode();
+    const hasWebhook = Boolean(cfg.webhookUrl && cfg.webhookUrl.trim());
+    app.innerHTML = `
+      <div class="done-card">
+        <h1>Спасибо! Все ${TOTAL} сцен оценены</h1>
+        ${hasWebhook ? `
+          ${state.sent
+            ? `<p class="status-ok">Ответы отправлены в таблицу. Спасибо за участие!</p>`
+            : `<p class="muted">Нажми кнопку ниже, чтобы отправить результаты в таблицу:</p>
+               <button class="primary" id="sendBtn" style="margin-bottom:12px">Отправить ответы в таблицу</button>`}
+          ${state.sendError ? `<p class="status-warn">${state.sendError}</p>` : ""}
+        ` : `
+          <p class="muted">Нажми кнопку «Скопировать результат» и отправь скопированную строку организатору в чат:</p>
+        `}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button class="${hasWebhook ? "" : "primary"}" id="copyBtn">Скопировать результат (1 строка)</button>
+          <button id="downloadBtn">Скачать .json</button>
+          <button id="backBtn">Вернуться к сценам</button>
+        </div>
+        <div id="copyStatus" class="status-ok" style="min-height:20px"></div>
+        <textarea class="code-box" id="codeBox" readonly>${code}</textarea>
+        <div class="footer"><a href="./credits.html" target="_blank" rel="noopener">Авторы фотографий и лицензии</a></div>
+      </div>`;
+
+    const sendBtn = document.getElementById("sendBtn");
+    if (sendBtn) sendBtn.onclick = sendWebhook;
+
+    document.getElementById("copyBtn").onclick = async () => {
+      const box = document.getElementById("codeBox");
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        box.select();
+        document.execCommand("copy");
+      }
+      document.getElementById("copyStatus").textContent = "Скопировано! Просто вставь в чат и отправь.";
+    };
+
+    document.getElementById("downloadBtn").onclick = () => {
+      const p = buildPayload();
+      const safe = (p.judge || "judge").replace(/[^a-zA-Z0-9а-яА-Я_-]+/g, "_");
+      const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `votes_${safe}.json`;
+      a.click();
+    };
+
+    document.getElementById("backBtn").onclick = () => {
+      state.screen = "test";
+      save();
+      render();
+    };
+  };
+
+  const render = () => {
+    if (state.screen === "start") renderStart();
+    else if (state.screen === "done") renderDone();
+    else renderTest();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
