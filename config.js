@@ -1,2 +1,2 @@
-window.TEST_CONFIG = { testId: "d1266c9e2b14a24c3b72",
+window.TEST_CONFIG = { testId: "9316a1fe848ebd19224d",
   webhookUrl: "" };
