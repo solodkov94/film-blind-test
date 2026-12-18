@@ -22,9 +22,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 figure{margin:0;flex:1;min-width:0;text-align:center}
 figcaption{padding:4px 0 6px;font-weight:600;letter-spacing:.04em;color:#ccc}
 .pane{display:block;width:100%;height:clamp(240px,54vh,920px);overflow:auto;background:#111;border:1px solid #2b2b2b;border-radius:6px;padding:0;cursor:zoom-in}
-img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pane img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .zoom .pane{cursor:zoom-out}
-.zoom img{width:auto;height:auto;margin:auto}
+.zoom .pane img{width:auto;height:auto;margin:auto}
 section{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:14px 0;border-block:1px solid #333}
 h2{font-size:15px;font-weight:600;margin:0 0 8px;color:#f0f0f0}
 small,#status{color:#a8a8a8;font-size:13px}
@@ -43,11 +43,22 @@ footer{margin-top:12px}
 .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rev-item{background:#151515;border:1px solid #2c2c2c;border-radius:6px;padding:6px;text-align:center}
 .rev-item.first{border-color:#d8c088}
-.rev-item img{width:100%;height:190px;object-fit:contain;border-radius:4px;background:#0e0e0e;margin-bottom:6px;pointer-events:auto;cursor:pointer}
+.rev-item img{width:100%;height:190px;object-fit:contain;border-radius:4px;background:#0e0e0e;margin-bottom:6px;cursor:zoom-in}
 .badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:600;margin:0 3px}
 .b1{background:#d8c088;color:#141414}.b2{background:#3a3a3a;color:#eee}.b3{background:#262626;color:#999}
 .bf-yes{background:#274229;color:#a8e6ad}.bf-no{background:#3a2424;color:#e0a0a0}
 #codeText{width:100%;height:64px;background:#141414;color:#eee;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:none;margin-top:8px}
+
+/* Fullscreen Lightbox */
+#lightbox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.96);flex-direction:column}
+#lightbox.open{display:flex}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(20,20,20,.92);border-bottom:1px solid #2d2d2d;flex-shrink:0}
+.lb-title{font-weight:600;color:#ddd;font-size:15px}
+.lb-body{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px;cursor:zoom-in}
+.lb-body img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;user-select:none}
+#lightbox.lb-zoom .lb-body{align-items:flex-start;justify-content:flex-start;cursor:zoom-out;padding:0}
+#lightbox.lb-zoom .lb-body img{max-width:none;max-height:none;margin:auto}
+
 @media(max-width:850px){section{grid-template-columns:1fr}#view{gap:6px;flex-direction:column}.pane{height:42vh}.rev-grid{grid-template-columns:1fr}}
 </style>
 <script src="config.js"></script>
@@ -75,7 +86,7 @@ footer{margin-top:12px}
 <footer>
   <div>
     <div id="status" role="status"></div>
-    <small>Клавиши 1, 2, 3 — быстрое переключение A/B/C; ← → — сцены; клик по фото — 1:1.</small>
+    <small>Клик по фото — открыть на весь экран (внутри 1/2/3 переключают A/B/C). Стрелки ← → — сцены.</small>
   </div>
   <div class="row">
     <button id="advance">Далее →</button>
@@ -98,6 +109,18 @@ footer{margin-top:12px}
   <div id="breakdown"></div>
 </div>
 
+<div id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-bar">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="row" id="lbTabs"></div>
+    <div class="row">
+      <button id="lbZoomBtn">1:1</button>
+      <button id="lbCloseBtn">Закрыть (Esc)</button>
+    </div>
+  </div>
+  <div class="lb-body" id="lbBody"><img id="lbImg" alt=""></div>
+</div>
+
 <script>
 'use strict';
 const LABELS = ['A','B','C'];
@@ -106,6 +129,7 @@ const CFG = window.TEST_CONFIG || {};
 const TEST_ID = CFG.testId || 'blind_pack4';
 const $ = id => document.getElementById(id);
 let pos = 0, one = false, zoom = false, selected = LABELS[0], answers, storage = true;
+let lbState = null; // { sceneIdx, label, zoom, reveal }
 
 function decodeReveal() {
   if (!CFG.reveal) return null;
@@ -115,6 +139,58 @@ function decodeReveal() {
     return JSON.parse(new TextDecoder('utf-8').decode(bytes));
   } catch { return null; }
 }
+
+function imgUrl(sceneIdx, label) {
+  return 'blind/scene_' + String(sceneIdx + 1).padStart(2, '0') + '_' + label + '.jpg?v=' + TEST_ID;
+}
+
+function openLightbox(sceneIdx, label, revealObj = null) {
+  lbState = { sceneIdx, label, zoom: false, reveal: revealObj };
+  renderLightbox();
+  $('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lbState = null;
+  $('lightbox').classList.remove('open', 'lb-zoom');
+  document.body.style.overflow = '';
+}
+
+function renderLightbox() {
+  if (!lbState) return;
+  const { sceneIdx, label, zoom: lbZoom, reveal } = lbState;
+  const body = $('lbBody');
+  const prevScroll = lbZoom ? [body.scrollLeft, body.scrollTop] : null;
+  let title = 'Сцена ' + (sceneIdx + 1) + ' / ' + N + ' · Вариант ' + label;
+  if (reveal) {
+    const sc = reveal.scenes[sceneIdx];
+    title += ' — ' + reveal.engines[sc.map[label]] + ' (' + sc.film + ')';
+  }
+  $('lbTitle').textContent = title;
+  $('lbTabs').replaceChildren(...LABELS.map(x => {
+    const b = button(x, x === label, () => { lbState.label = x; renderLightbox(); });
+    return b;
+  }));
+  $('lbZoomBtn').setAttribute('aria-pressed', String(lbZoom));
+  $('lightbox').classList.toggle('lb-zoom', lbZoom);
+  const im = $('lbImg');
+  im.onload = () => {
+    if (lbState && lbState.zoom) {
+      if (prevScroll) body.scrollTo(prevScroll[0], prevScroll[1]);
+      else body.scrollTo((im.naturalWidth - body.clientWidth) / 2, (im.naturalHeight - body.clientHeight) / 2);
+    }
+  };
+  im.src = imgUrl(sceneIdx, label);
+}
+
+$('lbCloseBtn').onclick = closeLightbox;
+$('lbZoomBtn').onclick = () => { if (lbState) { lbState.zoom = !lbState.zoom; renderLightbox(); } };
+$('lbBody').onclick = e => {
+  if (!lbState) return;
+  if (e.target === $('lbBody')) closeLightbox();
+  else { lbState.zoom = !lbState.zoom; renderLightbox(); }
+};
 
 const slot = () => TEST_ID + '/' + ($('judge').value.trim().toLowerCase() || '_default');
 function restore() {
@@ -177,14 +253,13 @@ function show(keep = false) {
   $('tabs').replaceChildren(...LABELS.map(x => button(x, one && selected === x, () => select(x))));
   for (const [id, st] of [['side', !one], ['single', one], ['scale', zoom]]) $(id).setAttribute('aria-pressed', String(st));
   $('view').className = zoom ? 'zoom' : '';
-  const num = String(pos + 1).padStart(2, '0');
   $('view').replaceChildren(...(one ? [selected] : LABELS).map(x => {
     const fig = document.createElement('figure'), cap = document.createElement('figcaption'), pane = document.createElement('button'), im = new Image();
     cap.textContent = x; pane.className = 'pane'; im.alt = 'Вариант ' + x;
     im.onload = () => { if (zoom) pane.scrollTo(...(scroll || [(im.width - pane.clientWidth)/2, (im.height - pane.clientHeight)/2])); };
-    im.src = 'blind/scene_' + num + '_' + x + '.jpg?v=' + TEST_ID;
+    im.src = imgUrl(pos, x);
     pane.append(im);
-    pane.onclick = () => { selected = x; zoom = !zoom; show(); };
+    pane.onclick = () => openLightbox(pos, x, null);
     pane.onscroll = () => { if (zoom && !one) for (const o of document.querySelectorAll('.pane')) if (o !== pane) o.scrollTo(pane.scrollLeft, pane.scrollTop); };
     fig.append(cap, pane);
     return fig;
@@ -198,7 +273,22 @@ $('advance').onclick = () => move(pos < N - 1 ? pos + 1 : answers.findIndex(a =>
 $('side').onclick = () => { one = false; show(); };
 $('single').onclick = () => select(selected);
 $('scale').onclick = () => { zoom = !zoom; show(); };
+
 document.onkeydown = e => {
+  if (lbState) {
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (LABELS[Number(e.key) - 1]) { lbState.label = LABELS[Number(e.key) - 1]; renderLightbox(); return; }
+    if (e.key === 'ArrowRight') {
+      const idx = (LABELS.indexOf(lbState.label) + 1) % LABELS.length;
+      lbState.label = LABELS[idx]; renderLightbox(); return;
+    }
+    if (e.key === 'ArrowLeft') {
+      const idx = (LABELS.indexOf(lbState.label) + LABELS.length - 1) % LABELS.length;
+      lbState.label = LABELS[idx]; renderLightbox(); return;
+    }
+    if (e.key === ' ' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); lbState.zoom = !lbState.zoom; renderLightbox(); return; }
+    return;
+  }
   if ($('results').style.display === 'block') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.altKey || e.metaKey) return;
   if (LABELS[Number(e.key) - 1]) select(LABELS[Number(e.key) - 1]);
@@ -221,10 +311,13 @@ function buildSummaryText(reveal, stats) {
 }
 
 let lastSummary = null;
+let cachedReveal = null;
+window.__openRev = (i, lbl) => openLightbox(i, lbl, cachedReveal);
+
 $('finishBtn').onclick = () => {
   const missing = answers.findIndex(a => !done(a));
   if (missing >= 0) { move(missing); alert('Заполни оба вопроса на сцене ' + (missing + 1)); return; }
-  const reveal = decodeReveal();
+  const reveal = cachedReveal = decodeReveal();
   const stats = {};
   if (reveal) {
     for (const k of Object.keys(reveal.engines)) stats[k] = {first:0, second:0, third:0, rankSum:0, filmYes:0};
@@ -253,15 +346,14 @@ $('finishBtn').onclick = () => {
     let cards = '';
     answers.forEach((a, i) => {
       const sc = reveal.scenes[i];
-      const num = String(i + 1).padStart(2, '0');
       cards += `<div class="rev-card"><div class="rev-head"><span>Сцена ${i+1} · ${sc.film}</span><small>Твой порядок: ${a.rank.join(' → ')}</small></div><div class="rev-grid">`;
       for (const lbl of LABELS) {
         const eng = sc.map[lbl];
         const engName = reveal.engines[eng];
         const place = a.rank.indexOf(lbl) + 1;
         const isFilm = a.film[lbl];
-        const src = `blind/scene_${num}_${lbl}.jpg?v=${TEST_ID}`;
-        cards += `<div class="rev-item${place===1?' first':''}"><img src="${src}" loading="lazy" onclick="window.open('${src}','_blank')" alt="${lbl}"><div><b>${lbl}: ${engName}</b></div><div style="margin-top:4px"><span class="badge b${place}">${place}-е место</span><span class="badge ${isFilm?'bf-yes':'bf-no'}">Плёнка: ${isFilm?'Да':'Нет'}</span></div></div>`;
+        const src = imgUrl(i, lbl);
+        cards += `<div class="rev-item${place===1?' first':''}"><img src="${src}" loading="lazy" onclick="window.__openRev(${i},'${lbl}')" alt="${lbl}"><div><b>${lbl}: ${engName}</b></div><div style="margin-top:4px"><span class="badge b${place}">${place}-е место</span><span class="badge ${isFilm?'bf-yes':'bf-no'}">Плёнка: ${isFilm?'Да':'Нет'}</span></div></div>`;
       }
       cards += '</div></div>';
     });
