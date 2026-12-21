@@ -3,41 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Слепое сравнение · Pack 5 (Плёнка и Вкус отдельно)</title>
+<title>Слепое сравнение · 35 мм</title>
 <style>
 *{box-sizing:border-box}
 body{background:#181818;color:#eaeaea;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0 auto;padding:14px clamp(12px,2.5vw,40px);max-width:2100px}
 header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header,footer{justify-content:space-between}
-header{padding-bottom:12px;border-bottom:1px solid #333}
-strong{font-variant-numeric:tabular-nums;font-size:18px}
-button,input{color:inherit;background:#242424;border:1px solid #484848;border-radius:6px;padding:7px 13px;font:inherit}
+header{padding-bottom:10px;border-bottom:1px solid #2e2e2e}
+strong{font-variant-numeric:tabular-nums;font-size:17px}
+button,input{color:inherit;background:#242424;border:1px solid #424242;border-radius:6px;padding:7px 14px;font:inherit}
 button{cursor:pointer;min-width:44px;transition:border-color .12s,background .12s}
-button:hover:not(:disabled){border-color:#aaa}
+button:hover:not(:disabled){border-color:#9e9e9e}
 button[aria-pressed=true],#finishBtn,#copyBtn{background:#eaeaea;color:#141414;border-color:#eaeaea;font-weight:600}
-button.film-yes[aria-pressed=true]{background:#2b4d2e;color:#d6f5d6;border-color:#4d8251}
-button.beauty-pick[aria-pressed=true]{background:#d8c088;color:#141414;border-color:#d8c088}
-button:disabled{opacity:.38;cursor:default}
+button.rank-1{background:#eaeaea;color:#141414;border-color:#eaeaea;font-weight:700}
+button.rank-2{background:#3a3a3a;color:#f0f0f0;border-color:#888;font-weight:600}
+button.rank-3{background:#222;color:#999;border-color:#3a3a3a}
+button.film-on[aria-pressed=true]{background:#2b4d2e;color:#d6f5d6;border-color:#4d8251}
+button.ghost{background:transparent;border-color:#333;color:#9a9a9a;padding:6px 10px;font-size:13px}
+button:disabled{opacity:.35;cursor:default}
 input{width:170px}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#view{display:flex;gap:10px;margin:12px 0 14px}
+#view{display:flex;gap:10px;margin:12px 0}
 figure{margin:0;flex:1;min-width:0;text-align:center}
-figcaption{padding:4px 0 6px;font-weight:600;letter-spacing:.04em;color:#ccc}
-.pane{display:block;width:100%;height:clamp(240px,52vh,900px);overflow:auto;background:#111;border:1px solid #2b2b2b;border-radius:6px;padding:0;cursor:zoom-in}
+figcaption{padding:2px 0 6px;font-weight:600;letter-spacing:.04em;color:#ccc}
+.pane{display:block;width:100%;height:clamp(260px,58vh,920px);overflow:auto;background:#111;border:1px solid #2a2a2a;border-radius:6px;padding:0;cursor:zoom-in}
 .pane img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .zoom .pane{cursor:zoom-out}
 .zoom .pane img{width:auto;height:auto;margin:auto}
 
-.questions{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:12px 0;border-block:1px solid #333}
-.q-card{background:#1f1f1f;border:1px solid #303030;border-radius:8px;padding:12px 14px}
-.q-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:6px}
-.q-tag.film{background:#243826;color:#9ee0a4}
-.q-tag.taste{background:#3a311e;color:#e6ce95}
-.q-card h2{font-size:15px;font-weight:600;margin:0 0 8px;color:#f2f2f2}
-.q-sub{margin-top:10px;padding-top:10px;border-top:1px solid #2c2c2c}
-.q-sub-label{font-size:13px;color:#bbb;margin-bottom:6px}
-small,#status{color:#a8a8a8;font-size:13px}
-footer{margin-top:12px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;padding:12px 0;border-block:1px solid #2e2e2e}
+.ctl-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctl-label{font-size:14px;color:#bdbdbd;font-weight:500}
+small,#status{color:#9a9a9a;font-size:13px}
+footer{margin-top:10px}
 footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 
 #results{display:none;margin-top:18px;padding-top:16px;border-top:1px solid #383838}
@@ -48,23 +46,22 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 .stats-table th,.stats-table td{padding:8px 10px;border-bottom:1px solid #2f2f2f;text-align:left}
 .stats-table th{color:#aaa;font-weight:600;font-size:13px}
 .stats-table tr.winner td{background:#232c24;color:#d6f5d6;font-weight:600}
-.stats-table tr.winner-taste td{background:#312a1d;color:#f3dfa8;font-weight:600}
+.stats-table tr.winner-taste td{background:#2d2a20;color:#f3dfa8;font-weight:600}
 
 .rev-card{background:#1f1f1f;border:1px solid #323232;border-radius:8px;padding:12px;margin-bottom:14px}
 .rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-weight:600}
 .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rev-item{background:#151515;border:1px solid #2c2c2c;border-radius:6px;padding:6px;text-align:center}
-.rev-item.first-film{border-color:#5a9660}
-.rev-item.first-taste{box-shadow:inset 0 0 0 1px #d8c088}
+.rev-item.first-taste{border-color:#d8c088}
+.rev-item.first-film{box-shadow:inset 0 0 0 1px #4d8251}
 .rev-item img{width:100%;height:190px;object-fit:contain;border-radius:4px;background:#0e0e0e;margin-bottom:6px;cursor:zoom-in}
 .badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:600;margin:2px}
-.b-film-win{background:#2b4d2e;color:#c9f5cd}
-.b-film-yes{background:#213523;color:#9bd6a0}
-.b-film-no{background:#2d2121;color:#be8f8f}
-.b-taste{background:#d8c088;color:#141414}
+.b-r1{background:#d8c088;color:#141414}
+.b-r2{background:#353535;color:#e0e0e0}
+.b-r3{background:#242424;color:#8e8e8e}
+.b-film-yes{background:#2b4d2e;color:#c9f5cd}
 #codeText{width:100%;height:96px;background:#141414;color:#eee;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Consolas,monospace;resize:none;margin-top:8px}
 
-/* Fullscreen Lightbox */
 #lightbox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.96);flex-direction:column}
 #lightbox.open{display:flex}
 .lb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(20,20,20,.92);border-bottom:1px solid #2d2d2d;flex-shrink:0}
@@ -74,7 +71,7 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 #lightbox.lb-zoom .lb-body{align-items:flex-start;justify-content:flex-start;cursor:zoom-out;padding:0}
 #lightbox.lb-zoom .lb-body img{max-width:none;max-height:none;margin:auto}
 
-@media(max-width:900px){.questions,.tables-grid{grid-template-columns:1fr}#view{gap:6px;flex-direction:column}.pane{height:40vh}.rev-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.tables-grid{grid-template-columns:1fr}#view{gap:6px;flex-direction:column}.pane{height:40vh}.rev-grid{grid-template-columns:1fr}}
 </style>
 <script src="config.js"></script>
 </head>
@@ -87,21 +84,14 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 
 <main id="quizMain">
   <div id="view"></div>
-  <section class="questions">
-    <div class="q-card">
-      <div class="q-tag film">Критерий 1 · Плёночность</div>
-      <h2>Какой вариант больше похож на настоящую 35-мм плёнку?</h2>
-      <div class="row" id="filmBest"></div>
-      <div class="q-sub">
-        <div class="q-sub-label">Какие из трёх вообще сошли бы за снятые на плёнку? (можно несколько или ни одного)</div>
-        <div class="row" id="filmCredible"></div>
-      </div>
+  <section class="controls">
+    <div class="ctl-group">
+      <span class="ctl-label">По вкусу (1 → 3):</span>
+      <div class="row" id="rankBtns"></div>
     </div>
-    <div class="q-card">
-      <div class="q-tag taste">Критерий 2 · Красота / Вкус</div>
-      <h2>Какой вариант тебе просто красивее и приятнее глазу?</h2>
-      <div class="row" id="beautyBest"></div>
-      <div style="margin-top:8px"><small>Оценивай чисто эстетику, отдельно от плёнки — можно выбрать другой вариант, чем в первом блоке.</small></div>
+    <div class="ctl-group">
+      <span class="ctl-label">Похож на плёнку:</span>
+      <div class="row" id="filmBtns"></div>
     </div>
   </section>
 </main>
@@ -109,7 +99,7 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 <footer>
   <div>
     <div id="status" role="status"></div>
-    <small>Клик по фото — открыть на весь экран (внутри 1/2/3 переключают A/B/C, пробел — 1:1). Стрелки ← → — сцены. <a href="credits.html">Авторы RAW</a></small>
+    <small>Клик по фото — на весь экран (1/2/3 — A/B/C, пробел — 1:1). Стрелки ← → — сцены. <a href="credits.html">Авторы RAW</a></small>
   </div>
   <div class="row">
     <button id="advance">Далее →</button>
@@ -119,7 +109,7 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 
 <div id="results">
   <div class="row" style="justify-content:space-between;margin-bottom:10px">
-    <h2 style="font-size:20px;margin:0">Итоги слепого теста (Pack 5)</h2>
+    <h2 style="font-size:20px;margin:0">Итоги слепого теста</h2>
     <div class="row">
       <button id="backBtn">← Вернуться к фото</button>
       <button id="copyBtn">Скопировать итог для Telegram</button>
@@ -149,7 +139,8 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 const LABELS = ['A','B','C'];
 const N = 15;
 const CFG = window.TEST_CONFIG || {};
-const TEST_ID = CFG.testId || 'blind_pack5';
+const TEST_ID = (CFG.testId || 'blind_pack5') + '_v2';
+const IMG_V = CFG.testId || 'blind_pack5';
 const $ = id => document.getElementById(id);
 let pos = 0, one = false, zoom = false, selected = LABELS[0], answers, storage = true;
 let lbState = null;
@@ -164,7 +155,7 @@ function decodeReveal() {
 }
 
 function imgUrl(sceneIdx, label) {
-  return 'blind/scene_' + String(sceneIdx + 1).padStart(2, '0') + '_' + label + '.jpg?v=' + TEST_ID;
+  return 'blind/scene_' + String(sceneIdx + 1).padStart(2, '0') + '_' + label + '.jpg?v=' + IMG_V;
 }
 
 function openLightbox(sceneIdx, label, revealObj = null) {
@@ -185,7 +176,7 @@ function renderLightbox() {
   const { sceneIdx, label, zoom: lbZoom, reveal } = lbState;
   const body = $('lbBody');
   const prevScroll = lbZoom ? [body.scrollLeft, body.scrollTop] : null;
-  let title = 'Сцена ' + (sceneIdx + 1) + ' / ' + N + ' · Вариант ' + label;
+  let title = 'Сцена ' + (sceneIdx + 1) + ' / ' + N + ' · ' + label;
   if (reveal) {
     const sc = reveal.scenes[sceneIdx];
     title += ' — ' + reveal.engines[sc.map[label]] + ' (' + sc.film + ')';
@@ -213,14 +204,14 @@ $('lbBody').onclick = e => {
 };
 
 function emptyAnswer() {
-  return { filmBest: null, credible: { A: false, B: false, C: false }, beautyBest: null };
+  return { rank: [], film: [], filmNone: false };
 }
 
 const slot = () => TEST_ID + '/' + ($('judge').value.trim().toLowerCase() || '_default');
 function restore() {
   let old = null;
   try { old = JSON.parse(localStorage.getItem(slot())); } catch { storage = false; }
-  answers = (old && Array.isArray(old.answers) && old.answers.length === N && old.answers[0] && 'beautyBest' in old.answers[0])
+  answers = (old && Array.isArray(old.answers) && old.answers.length === N && old.answers[0] && Array.isArray(old.answers[0].rank))
     ? old.answers : Array.from({length: N}, emptyAnswer);
   pos = (old && Number.isInteger(old.pos) && old.pos >= 0 && old.pos < N) ? old.pos : 0;
   show();
@@ -240,43 +231,54 @@ function button(text, active, click, cls = '') {
   return b;
 }
 function done(a) {
-  return a.filmBest !== null && a.beautyBest !== null;
+  return a.rank.length === 3 && (a.film.length > 0 || a.filmNone);
+}
+
+function toggleRank(a, x) {
+  const idx = a.rank.indexOf(x);
+  if (idx >= 0) {
+    a.rank = a.rank.slice(0, idx);
+  } else {
+    a.rank.push(x);
+    if (a.rank.length === 2) {
+      const last = LABELS.find(l => !a.rank.includes(l));
+      if (last) a.rank.push(last);
+    }
+  }
+  save();
+  questions();
 }
 
 function questions() {
   const a = answers[pos];
-  // 1a. Best film look (A / B / C / NONE)
-  const filmBtns = LABELS.map(x => button('Вариант ' + x, a.filmBest === x, () => {
-    a.filmBest = x;
-    a.credible[x] = true;
-    save(); questions();
-  }));
-  filmBtns.push(button('Ни один не похож', a.filmBest === 'NONE', () => {
-    a.filmBest = 'NONE';
-    for (const l of LABELS) a.credible[l] = false;
-    save(); questions();
-  }));
-  $('filmBest').replaceChildren(...filmBtns);
 
-  // 1b. Credible as real film (independent checkboxes)
-  $('filmCredible').replaceChildren(...LABELS.map(x => button(
-    (a.credible[x] ? '✓ ' : '') + x + (a.credible[x] ? ' — похож' : ' — нет'),
-    a.credible[x],
-    () => {
-      a.credible[x] = !a.credible[x];
-      if (a.credible[x] && a.filmBest === 'NONE') a.filmBest = x;
+  const rBtns = LABELS.map(x => {
+    const idx = a.rank.indexOf(x);
+    const place = idx >= 0 ? (idx + 1) : 0;
+    const text = place ? (place + '-е · ' + x) : x;
+    const cls = place ? ('rank-' + place) : '';
+    return button(text, false, () => toggleRank(a, x), cls);
+  });
+  if (a.rank.length > 0) {
+    rBtns.push(button('Сбросить', false, () => { a.rank = []; save(); questions(); }, 'ghost'));
+  }
+  $('rankBtns').replaceChildren(...rBtns);
+
+  const fBtns = LABELS.map(x => {
+    const on = a.film.includes(x);
+    return button((on ? '✓ ' : '') + x, on, () => {
+      a.filmNone = false;
+      if (on) a.film = a.film.filter(l => l !== x);
+      else a.film.push(x);
       save(); questions();
-    },
-    'film-yes'
-  )));
-
-  // 2. Pure aesthetic / beauty choice
-  $('beautyBest').replaceChildren(...LABELS.map(x => button(
-    'Вариант ' + x,
-    a.beautyBest === x,
-    () => { a.beautyBest = x; save(); questions(); },
-    'beauty-pick'
-  )));
+    }, 'film-on');
+  });
+  fBtns.push(button('Ни один', a.filmNone, () => {
+    a.filmNone = !a.filmNone;
+    if (a.filmNone) a.film = [];
+    save(); questions();
+  }));
+  $('filmBtns').replaceChildren(...fBtns);
 
   const count = answers.filter(done).length;
   $('status').textContent = 'Заполнено ' + count + ' из ' + N + (storage ? ' · прогресс сохраняется' : '');
@@ -335,22 +337,22 @@ document.onkeydown = e => {
 function buildSummaryText(reveal, stats, noneFilm) {
   const name = $('judge').value.trim() || 'Аноним';
   const compact = answers.map((a, i) => {
-    const cr = LABELS.map(l => a.credible[l] ? 'Y' : 'N').join('');
-    return (i+1) + ':F=' + (a.filmBest === 'NONE' ? '-' : a.filmBest) + '(' + cr + '),B=' + a.beautyBest;
+    const f = a.filmNone ? '-' : a.film.join('');
+    return (i+1) + ':' + a.rank.join('>') + '|F=' + f;
   }).join(' ');
-  const lines = ['Слепой тест 35 мм · Pack 5 (' + name + '):'];
+  const lines = ['Слепой тест 35 мм (' + name + '):'];
   if (reveal && stats) {
-    lines.push('— Похожесть на плёнку:');
+    lines.push('— По вкусу (1-е / 2-е / 3-е места):');
     for (const [k, label] of Object.entries(reveal.engines)) {
       const s = stats[k];
-      lines.push('  • ' + label + ': лидер=' + s.filmBest + '/' + N + ', сошёл за плёнку=' + s.credible + '/' + N + ' (' + Math.round(100*s.credible/N) + '%)');
+      lines.push('  • ' + label + ': 1-е=' + s.r1 + ', 2-е=' + s.r2 + ', 3-е=' + s.r3 + ' (балл ' + (s.pts / N).toFixed(2) + ')');
     }
-    if (noneFilm > 0) lines.push('  • Ни один не похож: ' + noneFilm + '/' + N);
-    lines.push('— Красота / Вкус (отдельно):');
+    lines.push('— Похож на плёнку:');
     for (const [k, label] of Object.entries(reveal.engines)) {
       const s = stats[k];
-      lines.push('  • ' + label + ': красивее=' + s.beautyBest + '/' + N + ' (' + Math.round(100*s.beautyBest/N) + '%)');
+      lines.push('  • ' + label + ': ' + s.film + '/' + N + ' (' + Math.round(100*s.film/N) + '%)');
     }
+    if (noneFilm > 0) lines.push('  • Ни один: ' + noneFilm + '/' + N);
   }
   lines.push(TEST_ID + ' | ' + name + ' | ' + compact);
   return { name, text: lines.join('\n'), payload: { test: TEST_ID, name, answers } };
@@ -362,60 +364,62 @@ window.__openRev = (i, lbl) => openLightbox(i, lbl, cachedReveal);
 
 $('finishBtn').onclick = () => {
   const missing = answers.findIndex(a => !done(a));
-  if (missing >= 0) { move(missing); alert('Выбери оба критерия (Плёночность и Красота) на сцене ' + (missing + 1)); return; }
+  if (missing >= 0) { move(missing); alert('Расставь места (1 → 3) и отметь «Похож на плёнку» на сцене ' + (missing + 1)); return; }
   const reveal = cachedReveal = decodeReveal();
   const stats = {};
   let noneFilm = 0;
   if (reveal) {
-    for (const k of Object.keys(reveal.engines)) stats[k] = { filmBest: 0, credible: 0, beautyBest: 0 };
+    for (const k of Object.keys(reveal.engines)) stats[k] = { r1: 0, r2: 0, r3: 0, pts: 0, film: 0 };
     answers.forEach((a, i) => {
       const m = reveal.scenes[i].map;
-      if (a.filmBest === 'NONE') noneFilm++;
-      else if (m[a.filmBest]) stats[m[a.filmBest]].filmBest++;
-      for (const lbl of LABELS) if (a.credible[lbl]) stats[m[lbl]].credible++;
-      if (m[a.beautyBest]) stats[m[a.beautyBest]].beautyBest++;
+      a.rank.forEach((lbl, idx) => {
+        const eng = m[lbl];
+        if (!eng) return;
+        if (idx === 0) { stats[eng].r1++; stats[eng].pts += 3; }
+        else if (idx === 1) { stats[eng].r2++; stats[eng].pts += 2; }
+        else { stats[eng].r3++; stats[eng].pts += 1; }
+      });
+      if (a.filmNone) noneFilm++;
+      else a.film.forEach(lbl => { if (m[lbl]) stats[m[lbl]].film++; });
     });
 
-    const maxFilm = Math.max(...Object.values(stats).map(s => s.filmBest));
-    const maxBeauty = Math.max(...Object.values(stats).map(s => s.beautyBest));
-    const sortedFilm = Object.entries(reveal.engines).sort((a,b) => (stats[b[0]].filmBest - stats[a[0]].filmBest) || (stats[b[0]].credible - stats[a[0]].credible));
-    const sortedBeauty = Object.entries(reveal.engines).sort((a,b) => stats[b[0]].beautyBest - stats[a[0]].beautyBest);
+    const maxPts = Math.max(...Object.values(stats).map(s => s.pts));
+    const maxFilm = Math.max(...Object.values(stats).map(s => s.film));
+    const sortedTaste = Object.entries(reveal.engines).sort((a,b) => (stats[b[0]].pts - stats[a[0]].pts) || (stats[b[0]].r1 - stats[a[0]].r1));
+    const sortedFilm = Object.entries(reveal.engines).sort((a,b) => stats[b[0]].film - stats[a[0]].film);
 
-    let t1 = '<div class="tbl-box"><h3 style="color:#9ee0a4">1. Похожесть на настоящую плёнку</h3><table class="stats-table"><thead><tr><th>Вариант</th><th>Лучший по плёнке</th><th>Сошёл бы за плёнку</th></tr></thead><tbody>';
-    for (const [k, label] of sortedFilm) {
+    let t1 = '<div class="tbl-box"><h3 style="color:#e6ce95">1. По вкусу (градация 1 → 3)</h3><table class="stats-table"><thead><tr><th>Вариант</th><th>1-е</th><th>2-е</th><th>3-е</th><th>Ср. балл</th></tr></thead><tbody>';
+    for (const [k, label] of sortedTaste) {
       const s = stats[k];
-      const cls = (maxFilm > 0 && s.filmBest === maxFilm) ? ' class="winner"' : '';
-      t1 += `<tr${cls}><td>${label}</td><td>${s.filmBest}/${N} (${Math.round(100*s.filmBest/N)}%)</td><td>${s.credible}/${N} (${Math.round(100*s.credible/N)}%)</td></tr>`;
+      const cls = (maxPts > 0 && s.pts === maxPts) ? ' class="winner-taste"' : '';
+      t1 += `<tr${cls}><td>${label}</td><td>${s.r1}</td><td>${s.r2}</td><td>${s.r3}</td><td>${(s.pts / N).toFixed(2)}</td></tr>`;
     }
-    if (noneFilm > 0) t1 += `<tr><td style="color:#aaa">Ни один не похож</td><td style="color:#aaa">${noneFilm}/${N}</td><td>—</td></tr>`;
     t1 += '</tbody></table></div>';
 
-    let t2 = '<div class="tbl-box"><h3 style="color:#e6ce95">2. Красота / Вкус (отдельно)</h3><table class="stats-table"><thead><tr><th>Вариант</th><th>Выбран красивее</th><th>Доля</th></tr></thead><tbody>';
-    for (const [k, label] of sortedBeauty) {
+    let t2 = '<div class="tbl-box"><h3 style="color:#9ee0a4">2. Похож на плёнку</h3><table class="stats-table"><thead><tr><th>Вариант</th><th>Отмечен</th><th>Доля</th></tr></thead><tbody>';
+    for (const [k, label] of sortedFilm) {
       const s = stats[k];
-      const cls = (maxBeauty > 0 && s.beautyBest === maxBeauty) ? ' class="winner-taste"' : '';
-      t2 += `<tr${cls}><td>${label}</td><td>${s.beautyBest}/${N}</td><td>${Math.round(100*s.beautyBest/N)}%</td></tr>`;
+      const cls = (maxFilm > 0 && s.film === maxFilm) ? ' class="winner"' : '';
+      t2 += `<tr${cls}><td>${label}</td><td>${s.film}/${N}</td><td>${Math.round(100*s.film/N)}%</td></tr>`;
     }
+    if (noneFilm > 0) t2 += `<tr><td style="color:#aaa">Ни один</td><td style="color:#aaa">${noneFilm}/${N}</td><td>—</td></tr>`;
     t2 += '</tbody></table></div>';
     $('statsWrap').innerHTML = '<div class="tables-grid">' + t1 + t2 + '</div>';
 
     let cards = '';
     answers.forEach((a, i) => {
       const sc = reveal.scenes[i];
-      const fTxt = a.filmBest === 'NONE' ? 'Ни один' : a.filmBest;
-      cards += `<div class="rev-card"><div class="rev-head"><span>Сцена ${i+1} · ${sc.film}${sc.genre ? ' · ' + sc.genre : ''}</span><small>Плёнка: ${fTxt} · Красота: ${a.beautyBest}</small></div><div class="rev-grid">`;
+      const fTxt = a.filmNone ? 'Ни один' : a.film.join(', ');
+      cards += `<div class="rev-card"><div class="rev-head"><span>Сцена ${i+1} · ${sc.film}${sc.genre ? ' · ' + sc.genre : ''}</span><small>Вкус: ${a.rank.join(' > ')} · Плёнка: ${fTxt}</small></div><div class="rev-grid">`;
       for (const lbl of LABELS) {
         const eng = sc.map[lbl];
         const engName = reveal.engines[eng];
-        const isFilmWin = a.filmBest === lbl;
-        const isCred = a.credible[lbl];
-        const isTaste = a.beautyBest === lbl;
+        const place = a.rank.indexOf(lbl) + 1;
+        const isFilm = a.film.includes(lbl);
         const src = imgUrl(i, lbl);
-        let badges = '';
-        if (isFilmWin) badges += '<span class="badge b-film-win">★ Плёнка: лидер</span>';
-        else badges += `<span class="badge ${isCred?'b-film-yes':'b-film-no'}">Плёнка: ${isCred?'Да':'Нет'}</span>`;
-        if (isTaste) badges += '<span class="badge b-taste">♦ Красивее</span>';
-        cards += `<div class="rev-item${isFilmWin?' first-film':''}${isTaste?' first-taste':''}"><img src="${src}" loading="lazy" onclick="window.__openRev(${i},'${lbl}')" alt="${lbl}"><div><b>${lbl}: ${engName}</b></div><div style="margin-top:4px">${badges}</div></div>`;
+        let badges = `<span class="badge b-r${place}">${place}-е место</span>`;
+        if (isFilm) badges += '<span class="badge b-film-yes">✓ Плёнка</span>';
+        cards += `<div class="rev-item${place===1?' first-taste':''}${isFilm?' first-film':''}"><img src="${src}" loading="lazy" onclick="window.__openRev(${i},'${lbl}')" alt="${lbl}"><div><b>${lbl}: ${engName}</b></div><div style="margin-top:4px">${badges}</div></div>`;
       }
       cards += '</div></div>';
     });
