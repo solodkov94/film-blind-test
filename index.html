@@ -118,7 +118,7 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
   </div>
   <div id="statsWrap"></div>
   <textarea id="codeText" readonly></textarea>
-  <h2 style="margin:20px 0 10px">Разбор по всем 13 сценам</h2>
+  <h2 id="breakdownTitle" style="margin:20px 0 10px">Разбор по всем сценам</h2>
   <div id="breakdown"></div>
 </div>
 
@@ -137,10 +137,9 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 <script>
 'use strict';
 const LABELS = ['A','B','C'];
-const N = 13;
 const CFG = window.TEST_CONFIG || {};
-const TEST_ID = (CFG.testId || 'blind_pack5') + '_v2';
-const IMG_V = CFG.testId || 'blind_pack5';
+const TEST_ID = (CFG.testId || 'blind_pack7') + '_v2';
+const IMG_V = CFG.testId || 'blind_pack7';
 const $ = id => document.getElementById(id);
 let pos = 0, one = false, zoom = false, selected = LABELS[0], answers, storage = true;
 let lbState = null;
@@ -153,6 +152,9 @@ function decodeReveal() {
     return JSON.parse(new TextDecoder('utf-8').decode(bytes));
   } catch { return null; }
 }
+const INIT_REVEAL = decodeReveal();
+const N = (INIT_REVEAL && Array.isArray(INIT_REVEAL.scenes) && INIT_REVEAL.scenes.length) ? INIT_REVEAL.scenes.length : 12;
+if ($('breakdownTitle')) $('breakdownTitle').textContent = 'Разбор по всем ' + N + ' сценам';
 
 function imgUrl(sceneIdx, label) {
   return 'blind/scene_' + String(sceneIdx + 1).padStart(2, '0') + '_' + label + '.jpg?v=' + IMG_V;
@@ -447,7 +449,7 @@ $('download').onclick = () => {
   if (!lastSummary) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(lastSummary.payload, null, 2)], {type: 'application/json'}));
-  a.download = 'votes_pack5_' + lastSummary.name.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.json';
+  a.download = 'votes_pack7_' + lastSummary.name.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
