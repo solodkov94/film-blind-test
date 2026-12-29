@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Слепое сравнение · 35 мм</title>
+<title>Слепой тест · 35 мм</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{background:#181818;color:#eaeaea;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0 auto;padding:14px clamp(12px,2.5vw,40px);max-width:2100px}
@@ -14,19 +15,27 @@ strong{font-variant-numeric:tabular-nums;font-size:17px}
 button,input{color:inherit;background:#242424;border:1px solid #424242;border-radius:6px;padding:7px 14px;font:inherit}
 button{cursor:pointer;min-width:44px;transition:border-color .12s,background .12s}
 button:hover:not(:disabled){border-color:#9e9e9e}
-button[aria-pressed=true],#finishBtn,#copyBtn{background:#eaeaea;color:#141414;border-color:#eaeaea;font-weight:600}
+button[aria-pressed=true],#finishBtn,#copyBtn,#tFinishBtn,#tCopyBtn{background:#eaeaea;color:#141414;border-color:#eaeaea;font-weight:600}
 button.rank-1{background:#eaeaea;color:#141414;border-color:#eaeaea;font-weight:700}
 button.rank-2{background:#3a3a3a;color:#f0f0f0;border-color:#888;font-weight:600}
 button.rank-3{background:#222;color:#999;border-color:#3a3a3a}
 button.film-on[aria-pressed=true]{background:#2b4d2e;color:#d6f5d6;border-color:#4d8251}
+button.t-real[aria-pressed=true]{background:#2b4d2e;color:#d6f5d6;border-color:#4d8251}
+button.t-sim[aria-pressed=true]{background:#3d3524;color:#f3dfa8;border-color:#a8905a}
 button.ghost{background:transparent;border-color:#333;color:#9a9a9a;padding:6px 10px;font-size:13px}
 button:disabled{opacity:.35;cursor:default}
 input{width:170px}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#view{display:flex;gap:10px;margin:12px 0}
+
+.mode-bar{display:inline-flex;background:#121212;border:1px solid #303030;border-radius:8px;padding:3px;gap:3px}
+.mode-bar button{border:none;background:transparent;color:#aaa;padding:6px 12px;border-radius:6px;font-size:14px;min-width:0}
+.mode-bar button[aria-pressed=true]{background:#eaeaea;color:#141414;font-weight:600}
+
+#view,#tView{display:flex;gap:10px;margin:12px 0}
 figure{margin:0;flex:1;min-width:0;text-align:center}
 figcaption{padding:2px 0 6px;font-weight:600;letter-spacing:.04em;color:#ccc}
 .pane{display:block;width:100%;height:clamp(260px,58vh,920px);overflow:auto;background:#111;border:1px solid #2a2a2a;border-radius:6px;padding:0;cursor:zoom-in}
+.t-pane{height:clamp(320px,64vh,960px)}
 .pane img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .zoom .pane{cursor:zoom-out}
 .zoom .pane img{width:auto;height:auto;margin:auto}
@@ -34,11 +43,11 @@ figcaption{padding:2px 0 6px;font-weight:600;letter-spacing:.04em;color:#ccc}
 .controls{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;padding:12px 0;border-block:1px solid #2e2e2e}
 .ctl-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ctl-label{font-size:14px;color:#bdbdbd;font-weight:500}
-small,#status{color:#9a9a9a;font-size:13px}
+small,#status,#tStatus{color:#9a9a9a;font-size:13px}
 footer{margin-top:10px}
 footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 
-#results{display:none;margin-top:18px;padding-top:16px;border-top:1px solid #383838}
+#results,#tResults{display:none;margin-top:18px;padding-top:16px;border-top:1px solid #383838}
 .tables-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0 18px}
 .tbl-box{background:#1f1f1f;border:1px solid #303030;border-radius:8px;padding:14px}
 .tbl-box h3{margin:0 0 10px;font-size:16px}
@@ -48,19 +57,29 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 .stats-table tr.winner td{background:#232c24;color:#d6f5d6;font-weight:600}
 .stats-table tr.winner-taste td{background:#2d2a20;color:#f3dfa8;font-weight:600}
 
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0 18px}
+.kpi-card{background:#1f1f1f;border:1px solid #303030;border-radius:8px;padding:14px}
+.kpi-num{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.kpi-sub{font-size:13px;color:#aaa}
+
 .rev-card{background:#1f1f1f;border:1px solid #323232;border-radius:8px;padding:12px;margin-bottom:14px}
 .rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-weight:600}
 .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.rev-item{background:#151515;border:1px solid #2c2c2c;border-radius:6px;padding:6px;text-align:center}
+.t-rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rev-item{background:#151515;border:1px solid #2c2c2c;border-radius:6px;padding:8px;text-align:center}
 .rev-item.first-taste{border-color:#d8c088}
 .rev-item.first-film{box-shadow:inset 0 0 0 1px #4d8251}
+.rev-item.t-ok{border-color:#4d8251}
+.rev-item.t-miss{border-color:#8a4343}
 .rev-item img{width:100%;height:190px;object-fit:contain;border-radius:4px;background:#0e0e0e;margin-bottom:6px;cursor:zoom-in}
 .badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:600;margin:2px}
 .b-r1{background:#d8c088;color:#141414}
 .b-r2{background:#353535;color:#e0e0e0}
 .b-r3{background:#242424;color:#8e8e8e}
 .b-film-yes{background:#2b4d2e;color:#c9f5cd}
-#codeText{width:100%;height:96px;background:#141414;color:#eee;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Consolas,monospace;resize:none;margin-top:8px}
+.b-miss{background:#4d2525;color:#f5c2c2}
+.b-sim{background:#3d3524;color:#f3dfa8}
+#codeText,#tCodeText{width:100%;height:96px;background:#141414;color:#eee;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Consolas,monospace;resize:none;margin-top:8px}
 
 #lightbox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.96);flex-direction:column}
 #lightbox.open{display:flex}
@@ -71,55 +90,112 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 #lightbox.lb-zoom .lb-body{align-items:flex-start;justify-content:flex-start;cursor:zoom-out;padding:0}
 #lightbox.lb-zoom .lb-body img{max-width:none;max-height:none;margin:auto}
 
-@media(max-width:900px){.tables-grid{grid-template-columns:1fr}#view{gap:6px;flex-direction:column}.pane{height:40vh}.rev-grid{grid-template-columns:1fr}}
+.hidden{display:none!important}
+@media(max-width:900px){.tables-grid,.kpi-grid{grid-template-columns:1fr}#view{gap:6px;flex-direction:column}.pane{height:40vh}.t-pane{height:52vh}.rev-grid{grid-template-columns:1fr}}
 </style>
 <script src="config.js"></script>
 </head>
 <body>
 <header>
-  <nav><button id="prev" aria-label="Назад">←</button><strong id="counter"></strong><button id="next" aria-label="Вперёд">→</button></nav>
-  <nav><button id="side">Рядом</button><button id="single">По одному</button><span id="tabs"></span><button id="scale">1:1</button></nav>
+  <div class="mode-bar" role="tablist" aria-label="Режим теста">
+    <button id="modeCompare" role="tab" aria-pressed="true">Сравнение A/B/C</button>
+    <button id="modeTuring" role="tab" aria-pressed="false">Плёнка или Симуляция?</button>
+  </div>
+  <nav id="compareNav">
+    <button id="prev" aria-label="Назад">←</button><strong id="counter"></strong><button id="next" aria-label="Вперёд">→</button>
+    <button id="side">Рядом</button><button id="single">По одному</button><span id="tabs"></span><button id="scale">1:1</button>
+  </nav>
+  <nav id="turingNav" class="hidden">
+    <button id="tPrev" aria-label="Назад">←</button><strong id="tCounter"></strong><button id="tNext" aria-label="Вперёд">→</button>
+    <button id="tScale">1:1</button>
+  </nav>
   <label>Имя <input id="judge" placeholder="Например, Иван" autocomplete="off" maxlength="60"></label>
 </header>
 
-<main id="quizMain">
-  <div id="view"></div>
-  <section class="controls">
-    <div class="ctl-group">
-      <span class="ctl-label">По вкусу (1 → 3):</span>
-      <div class="row" id="rankBtns"></div>
-    </div>
-    <div class="ctl-group">
-      <span class="ctl-label">Похож на плёнку:</span>
-      <div class="row" id="filmBtns"></div>
-    </div>
-  </section>
-</main>
+<!-- MODE 1: A/B/C BLIND COMPARISON -->
+<div id="compareWrap">
+  <main id="quizMain">
+    <div id="view"></div>
+    <section class="controls">
+      <div class="ctl-group">
+        <span class="ctl-label">По вкусу (1 → 3):</span>
+        <div class="row" id="rankBtns"></div>
+      </div>
+      <div class="ctl-group">
+        <span class="ctl-label">Похож на плёнку:</span>
+        <div class="row" id="filmBtns"></div>
+      </div>
+    </section>
+  </main>
 
-<footer>
-  <div>
-    <div id="status" role="status"></div>
-    <small>Клик по фото — на весь экран (1/2/3 — A/B/C, пробел — 1:1). Стрелки ← → — сцены. <a href="credits.html">Авторы RAW</a></small>
-  </div>
-  <div class="row">
-    <button id="advance">Далее →</button>
-    <button id="finishBtn">Показать результаты</button>
-  </div>
-</footer>
-
-<div id="results">
-  <div class="row" style="justify-content:space-between;margin-bottom:10px">
-    <h2 style="font-size:20px;margin:0">Итоги слепого теста</h2>
+  <footer id="compareFooter">
+    <div>
+      <div id="status" role="status"></div>
+      <small>Клик по фото — на весь экран (1/2/3 — A/B/C, пробел — 1:1). Стрелки ← → — сцены. <a href="credits.html">Авторы RAW</a></small>
+    </div>
     <div class="row">
-      <button id="backBtn">← Вернуться к фото</button>
-      <button id="copyBtn">Скопировать итог для Telegram</button>
-      <button id="download">Скачать JSON</button>
+      <button id="advance">Далее →</button>
+      <button id="finishBtn">Показать результаты</button>
     </div>
+  </footer>
+
+  <div id="results">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="font-size:20px;margin:0">Итоги слепого сравнения A/B/C</h2>
+      <div class="row">
+        <button id="backBtn">← Вернуться к фото</button>
+        <button id="copyBtn">Скопировать итог для Telegram</button>
+        <button id="download">Скачать JSON</button>
+      </div>
+    </div>
+    <div id="statsWrap"></div>
+    <textarea id="codeText" readonly></textarea>
+    <h2 id="breakdownTitle" style="margin:20px 0 10px">Разбор по всем сценам</h2>
+    <div id="breakdown"></div>
   </div>
-  <div id="statsWrap"></div>
-  <textarea id="codeText" readonly></textarea>
-  <h2 id="breakdownTitle" style="margin:20px 0 10px">Разбор по всем сценам</h2>
-  <div id="breakdown"></div>
+</div>
+
+<!-- MODE 2: REAL FILM OR SIMULATION (TURING) -->
+<div id="turingWrap" class="hidden">
+  <main id="tMain">
+    <div id="tView"></div>
+    <section class="controls">
+      <div class="ctl-group">
+        <span class="ctl-label">Что на этом кадре?</span>
+        <div class="row" id="tChoiceBtns">
+          <button id="tBtnReal" class="t-real" aria-pressed="false">1 · Настоящая плёнка</button>
+          <button id="tBtnSim" class="t-sim" aria-pressed="false">2 · Симуляция (цифра)</button>
+        </div>
+      </div>
+      <small>Часть кадров снята на реальную 35-мм/120 плёнку, часть — симуляция RAW.</small>
+    </section>
+  </main>
+
+  <footer id="tFooter">
+    <div>
+      <div id="tStatus" role="status"></div>
+      <small>Клик по фото — на весь экран (пробел — 1:1). Клавиши 1 / 2 — ответ, ← → — кадры. <a href="credits.html">Авторы</a></small>
+    </div>
+    <div class="row">
+      <button id="tAdvance">Далее →</button>
+      <button id="tFinishBtn">Показать результаты</button>
+    </div>
+  </footer>
+
+  <div id="tResults">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="font-size:20px;margin:0">Итоги: Плёнка или Симуляция?</h2>
+      <div class="row">
+        <button id="tBackBtn">← Вернуться к кадрам</button>
+        <button id="tCopyBtn">Скопировать итог для Telegram</button>
+        <button id="tDownload">Скачать JSON</button>
+      </div>
+    </div>
+    <div id="tStatsWrap"></div>
+    <textarea id="tCodeText" readonly></textarea>
+    <h2 style="margin:20px 0 10px">Разбор по всем кадрам</h2>
+    <div id="tBreakdown" class="t-rev-grid"></div>
+  </div>
 </div>
 
 <div id="lightbox" role="dialog" aria-modal="true">
@@ -138,92 +214,51 @@ footer a{color:#9a9a9a;text-decoration:underline;text-underline-offset:3px}
 'use strict';
 const LABELS = ['A','B','C'];
 const CFG = window.TEST_CONFIG || {};
-const TEST_ID = (CFG.testId || 'blind_pack7') + '_v2';
-const IMG_V = CFG.testId || 'blind_pack7';
+const TEST_ID = (CFG.testId || 'blind_pack8') + '_v3';
+const IMG_V = CFG.testId || 'blind_pack8';
 const $ = id => document.getElementById(id);
-let pos = 0, one = false, zoom = false, selected = LABELS[0], answers, storage = true;
-let lbState = null;
 
-function decodeReveal() {
-  if (!CFG.reveal) return null;
+function decodeB64Json(str) {
+  if (!str) return null;
   try {
-    const bin = atob(CFG.reveal);
+    const bin = atob(str);
     const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
     return JSON.parse(new TextDecoder('utf-8').decode(bytes));
   } catch { return null; }
 }
-const INIT_REVEAL = decodeReveal();
+
+const INIT_REVEAL = decodeB64Json(CFG.reveal);
+const INIT_TURING = decodeB64Json(CFG.turingReveal);
 const N = (INIT_REVEAL && Array.isArray(INIT_REVEAL.scenes) && INIT_REVEAL.scenes.length) ? INIT_REVEAL.scenes.length : 12;
+const TN = (INIT_TURING && Array.isArray(INIT_TURING.cards) && INIT_TURING.cards.length) ? INIT_TURING.cards.length : 12;
 if ($('breakdownTitle')) $('breakdownTitle').textContent = 'Разбор по всем ' + N + ' сценам';
+
+let mode = 'compare'; // 'compare' | 'turing'
+let pos = 0, one = false, zoom = false, selected = LABELS[0], answers, storage = true;
+let tPos = 0, tZoom = false, tAnswers;
+let lbState = null;
+
+function setMode(nextMode) {
+  mode = nextMode;
+  const isCmp = mode === 'compare';
+  $('modeCompare').setAttribute('aria-pressed', String(isCmp));
+  $('modeTuring').setAttribute('aria-pressed', String(!isCmp));
+  $('compareWrap').classList.toggle('hidden', !isCmp);
+  $('compareNav').classList.toggle('hidden', !isCmp);
+  $('turingWrap').classList.toggle('hidden', isCmp);
+  $('turingNav').classList.toggle('hidden', isCmp);
+  if (isCmp) show(); else showTuring();
+}
+$('modeCompare').onclick = () => setMode('compare');
+$('modeTuring').onclick = () => setMode('turing');
 
 function imgUrl(sceneIdx, label) {
   return 'blind/scene_' + String(sceneIdx + 1).padStart(2, '0') + '_' + label + '.jpg?v=' + IMG_V;
 }
-
-function openLightbox(sceneIdx, label, revealObj = null) {
-  lbState = { sceneIdx, label, zoom: false, reveal: revealObj };
-  renderLightbox();
-  $('lightbox').classList.add('open');
-  document.body.style.overflow = 'hidden';
+function tImgUrl(cardIdx) {
+  return 'turing/card_' + String(cardIdx + 1).padStart(2, '0') + '.jpg?v=' + IMG_V;
 }
 
-function closeLightbox() {
-  lbState = null;
-  $('lightbox').classList.remove('open', 'lb-zoom');
-  document.body.style.overflow = '';
-}
-
-function renderLightbox() {
-  if (!lbState) return;
-  const { sceneIdx, label, zoom: lbZoom, reveal } = lbState;
-  const body = $('lbBody');
-  const prevScroll = lbZoom ? [body.scrollLeft, body.scrollTop] : null;
-  let title = 'Сцена ' + (sceneIdx + 1) + ' / ' + N + ' · ' + label;
-  if (reveal) {
-    const sc = reveal.scenes[sceneIdx];
-    title += ' — ' + reveal.engines[sc.map[label]] + ' (' + sc.film + ')';
-  }
-  $('lbTitle').textContent = title;
-  $('lbTabs').replaceChildren(...LABELS.map(x => button(x, x === label, () => { lbState.label = x; renderLightbox(); })));
-  $('lbZoomBtn').setAttribute('aria-pressed', String(lbZoom));
-  $('lightbox').classList.toggle('lb-zoom', lbZoom);
-  const im = $('lbImg');
-  im.onload = () => {
-    if (lbState && lbState.zoom) {
-      if (prevScroll) body.scrollTo(prevScroll[0], prevScroll[1]);
-      else body.scrollTo((im.naturalWidth - body.clientWidth) / 2, (im.naturalHeight - body.clientHeight) / 2);
-    }
-  };
-  im.src = imgUrl(sceneIdx, label);
-}
-
-$('lbCloseBtn').onclick = closeLightbox;
-$('lbZoomBtn').onclick = () => { if (lbState) { lbState.zoom = !lbState.zoom; renderLightbox(); } };
-$('lbBody').onclick = e => {
-  if (!lbState) return;
-  if (e.target === $('lbBody')) closeLightbox();
-  else { lbState.zoom = !lbState.zoom; renderLightbox(); }
-};
-
-function emptyAnswer() {
-  return { rank: [], film: [], filmNone: false };
-}
-
-const slot = () => TEST_ID + '/' + ($('judge').value.trim().toLowerCase() || '_default');
-function restore() {
-  let old = null;
-  try { old = JSON.parse(localStorage.getItem(slot())); } catch { storage = false; }
-  answers = (old && Array.isArray(old.answers) && old.answers.length === N && old.answers[0] && Array.isArray(old.answers[0].rank))
-    ? old.answers : Array.from({length: N}, emptyAnswer);
-  pos = (old && Number.isInteger(old.pos) && old.pos >= 0 && old.pos < N) ? old.pos : 0;
-  show();
-}
-function save() {
-  try {
-    localStorage.setItem(TEST_ID + '/name', $('judge').value);
-    localStorage.setItem(slot(), JSON.stringify({answers, pos}));
-  } catch { storage = false; }
-}
 function button(text, active, click, cls = '') {
   const b = document.createElement('button');
   b.textContent = text;
@@ -232,46 +267,110 @@ function button(text, active, click, cls = '') {
   b.onclick = click;
   return b;
 }
-function done(a) {
-  return a.rank.length === 3 && (a.film.length > 0 || a.filmNone);
+
+// ===== LIGHTBOX =====
+function openLightbox(opts) {
+  lbState = { zoom: false, ...opts };
+  renderLightbox();
+  $('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lbState = null;
+  $('lightbox').classList.remove('open', 'lb-zoom');
+  document.body.style.overflow = '';
+}
+function renderLightbox() {
+  if (!lbState) return;
+  const body = $('lbBody');
+  const prevScroll = lbState.zoom ? [body.scrollLeft, body.scrollTop] : null;
+  const im = $('lbImg');
+  if (lbState.kind === 'compare') {
+    const { sceneIdx, label, reveal } = lbState;
+    let title = 'Сцена ' + (sceneIdx + 1) + ' / ' + N + ' · ' + label;
+    if (reveal) {
+      const sc = reveal.scenes[sceneIdx];
+      title += ' — ' + reveal.engines[sc.map[label]] + ' (' + sc.film + ')';
+    }
+    $('lbTitle').textContent = title;
+    $('lbTabs').replaceChildren(...LABELS.map(x => button(x, x === label, () => { lbState.label = x; renderLightbox(); })));
+    im.src = imgUrl(sceneIdx, label);
+  } else {
+    const { cardIdx, revealCard } = lbState;
+    let title = 'Кадр ' + (cardIdx + 1) + ' / ' + TN;
+    if (revealCard) title += ' — ' + revealCard.label;
+    $('lbTitle').textContent = title;
+    $('lbTabs').replaceChildren();
+    im.src = tImgUrl(cardIdx);
+  }
+  $('lbZoomBtn').setAttribute('aria-pressed', String(lbState.zoom));
+  $('lightbox').classList.toggle('lb-zoom', lbState.zoom);
+  im.onload = () => {
+    if (lbState && lbState.zoom) {
+      if (prevScroll) body.scrollTo(prevScroll[0], prevScroll[1]);
+      else body.scrollTo((im.naturalWidth - body.clientWidth) / 2, (im.naturalHeight - body.clientHeight) / 2);
+    }
+  };
+}
+$('lbCloseBtn').onclick = closeLightbox;
+$('lbZoomBtn').onclick = () => { if (lbState) { lbState.zoom = !lbState.zoom; renderLightbox(); } };
+$('lbBody').onclick = e => {
+  if (!lbState) return;
+  if (e.target === $('lbBody')) closeLightbox();
+  else { lbState.zoom = !lbState.zoom; renderLightbox(); }
+};
+
+// ===== STORAGE =====
+function emptyAnswer() { return { rank: [], film: [], filmNone: false }; }
+const slot = () => TEST_ID + '/' + ($('judge').value.trim().toLowerCase() || '_default');
+function restore() {
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem(slot())); } catch { storage = false; }
+  answers = (old && Array.isArray(old.answers) && old.answers.length === N && old.answers[0] && Array.isArray(old.answers[0].rank))
+    ? old.answers : Array.from({length: N}, emptyAnswer);
+  pos = (old && Number.isInteger(old.pos) && old.pos >= 0 && old.pos < N) ? old.pos : 0;
+  tAnswers = (old && Array.isArray(old.tAnswers) && old.tAnswers.length === TN)
+    ? old.tAnswers : Array.from({length: TN}, () => null);
+  tPos = (old && Number.isInteger(old.tPos) && old.tPos >= 0 && old.tPos < TN) ? old.tPos : 0;
+  show();
+  showTuring();
+}
+function save() {
+  try {
+    localStorage.setItem(TEST_ID + '/name', $('judge').value);
+    localStorage.setItem(slot(), JSON.stringify({answers, pos, tAnswers, tPos}));
+  } catch { storage = false; }
 }
 
+// ===== MODE 1: A/B/C =====
+function done(a) { return a.rank.length === 3 && (a.film.length > 0 || a.filmNone); }
 function toggleRank(a, x) {
   const idx = a.rank.indexOf(x);
-  if (idx >= 0) {
-    a.rank = a.rank.slice(0, idx);
-  } else {
+  if (idx >= 0) a.rank = a.rank.slice(0, idx);
+  else {
     a.rank.push(x);
     if (a.rank.length === 2) {
       const last = LABELS.find(l => !a.rank.includes(l));
       if (last) a.rank.push(last);
     }
   }
-  save();
-  questions();
+  save(); questions();
 }
-
 function questions() {
   const a = answers[pos];
-
   const rBtns = LABELS.map(x => {
     const idx = a.rank.indexOf(x);
     const place = idx >= 0 ? (idx + 1) : 0;
-    const text = place ? (place + '-е · ' + x) : x;
-    const cls = place ? ('rank-' + place) : '';
-    return button(text, false, () => toggleRank(a, x), cls);
+    return button(place ? (place + '-е · ' + x) : x, false, () => toggleRank(a, x), place ? ('rank-' + place) : '');
   });
-  if (a.rank.length > 0) {
-    rBtns.push(button('Сбросить', false, () => { a.rank = []; save(); questions(); }, 'ghost'));
-  }
+  if (a.rank.length > 0) rBtns.push(button('Сбросить', false, () => { a.rank = []; save(); questions(); }, 'ghost'));
   $('rankBtns').replaceChildren(...rBtns);
 
   const fBtns = LABELS.map(x => {
     const on = a.film.includes(x);
     return button((on ? '✓ ' : '') + x, on, () => {
       a.filmNone = false;
-      if (on) a.film = a.film.filter(l => l !== x);
-      else a.film.push(x);
+      if (on) a.film = a.film.filter(l => l !== x); else a.film.push(x);
       save(); questions();
     }, 'film-on');
   });
@@ -288,7 +387,6 @@ function questions() {
   $('advance').textContent = pos === N - 1 ? 'К пропущенной' : 'Далее →';
   $('finishBtn').textContent = count === N ? 'Показать результаты ✓' : 'Показать результаты (' + count + '/' + N + ')';
 }
-
 function select(x) { one = true; selected = x; show(true); }
 function show(keep = false) {
   const last = $('view').querySelector('.pane');
@@ -305,8 +403,8 @@ function show(keep = false) {
     im.onload = () => { if (zoom) pane.scrollTo(...(scroll || [(im.width - pane.clientWidth)/2, (im.height - pane.clientHeight)/2])); };
     im.src = imgUrl(pos, x);
     pane.append(im);
-    pane.onclick = () => openLightbox(pos, x, null);
-    pane.onscroll = () => { if (zoom && !one) for (const o of document.querySelectorAll('.pane')) if (o !== pane) o.scrollTo(pane.scrollLeft, pane.scrollTop); };
+    pane.onclick = () => openLightbox({ kind: 'compare', sceneIdx: pos, label: x, reveal: null });
+    pane.onscroll = () => { if (zoom && !one) for (const o of $('view').querySelectorAll('.pane')) if (o !== pane) o.scrollTo(pane.scrollLeft, pane.scrollTop); };
     fig.append(cap, pane);
     return fig;
   }));
@@ -320,29 +418,10 @@ $('side').onclick = () => { one = false; show(); };
 $('single').onclick = () => select(selected);
 $('scale').onclick = () => { zoom = !zoom; show(); };
 
-document.onkeydown = e => {
-  if (lbState) {
-    if (e.key === 'Escape') { closeLightbox(); return; }
-    if (LABELS[Number(e.key) - 1]) { lbState.label = LABELS[Number(e.key) - 1]; renderLightbox(); return; }
-    if (e.key === 'ArrowRight') { lbState.label = LABELS[(LABELS.indexOf(lbState.label) + 1) % LABELS.length]; renderLightbox(); return; }
-    if (e.key === 'ArrowLeft') { lbState.label = LABELS[(LABELS.indexOf(lbState.label) + LABELS.length - 1) % LABELS.length]; renderLightbox(); return; }
-    if (e.key === ' ' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); lbState.zoom = !lbState.zoom; renderLightbox(); return; }
-    return;
-  }
-  if ($('results').style.display === 'block') return;
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (LABELS[Number(e.key) - 1]) select(LABELS[Number(e.key) - 1]);
-  if (e.key === 'ArrowRight') move(pos + 1);
-  if (e.key === 'ArrowLeft') move(pos - 1);
-};
-
 function buildSummaryText(reveal, stats, noneFilm) {
   const name = $('judge').value.trim() || 'Аноним';
-  const compact = answers.map((a, i) => {
-    const f = a.filmNone ? '-' : a.film.join('');
-    return (i+1) + ':' + a.rank.join('>') + '|F=' + f;
-  }).join(' ');
-  const lines = ['Слепой тест 35 мм (' + name + '):'];
+  const compact = answers.map((a, i) => (i+1) + ':' + a.rank.join('>') + '|F=' + (a.filmNone ? '-' : a.film.join(''))).join(' ');
+  const lines = ['Слепое сравнение 35 мм (' + name + '):'];
   if (reveal && stats) {
     lines.push('— По вкусу (1-е / 2-е / 3-е места):');
     for (const [k, label] of Object.entries(reveal.engines)) {
@@ -357,17 +436,16 @@ function buildSummaryText(reveal, stats, noneFilm) {
     if (noneFilm > 0) lines.push('  • Ни один: ' + noneFilm + '/' + N);
   }
   lines.push(TEST_ID + ' | ' + name + ' | ' + compact);
-  return { name, text: lines.join('\n'), payload: { test: TEST_ID, name, answers } };
+  return { name, text: lines.join('\n'), payload: { test: TEST_ID, mode: 'compare', name, answers } };
 }
 
-let lastSummary = null;
-let cachedReveal = null;
-window.__openRev = (i, lbl) => openLightbox(i, lbl, cachedReveal);
+let lastSummary = null, cachedReveal = null;
+window.__openRev = (i, lbl) => openLightbox({ kind: 'compare', sceneIdx: i, label: lbl, reveal: cachedReveal });
 
 $('finishBtn').onclick = () => {
   const missing = answers.findIndex(a => !done(a));
   if (missing >= 0) { move(missing); alert('Расставь места (1 → 3) и отметь «Похож на плёнку» на сцене ' + (missing + 1)); return; }
-  const reveal = cachedReveal = decodeReveal();
+  const reveal = cachedReveal = decodeB64Json(CFG.reveal);
   const stats = {};
   let noneFilm = 0;
   if (reveal) {
@@ -393,16 +471,14 @@ $('finishBtn').onclick = () => {
     let t1 = '<div class="tbl-box"><h3 style="color:#e6ce95">1. По вкусу (градация 1 → 3)</h3><table class="stats-table"><thead><tr><th>Вариант</th><th>1-е</th><th>2-е</th><th>3-е</th><th>Ср. балл</th></tr></thead><tbody>';
     for (const [k, label] of sortedTaste) {
       const s = stats[k];
-      const cls = (maxPts > 0 && s.pts === maxPts) ? ' class="winner-taste"' : '';
-      t1 += `<tr${cls}><td>${label}</td><td>${s.r1}</td><td>${s.r2}</td><td>${s.r3}</td><td>${(s.pts / N).toFixed(2)}</td></tr>`;
+      t1 += `<tr${(maxPts > 0 && s.pts === maxPts) ? ' class="winner-taste"' : ''}><td>${label}</td><td>${s.r1}</td><td>${s.r2}</td><td>${s.r3}</td><td>${(s.pts / N).toFixed(2)}</td></tr>`;
     }
     t1 += '</tbody></table></div>';
 
     let t2 = '<div class="tbl-box"><h3 style="color:#9ee0a4">2. Похож на плёнку</h3><table class="stats-table"><thead><tr><th>Вариант</th><th>Отмечен</th><th>Доля</th></tr></thead><tbody>';
     for (const [k, label] of sortedFilm) {
       const s = stats[k];
-      const cls = (maxFilm > 0 && s.film === maxFilm) ? ' class="winner"' : '';
-      t2 += `<tr${cls}><td>${label}</td><td>${s.film}/${N}</td><td>${Math.round(100*s.film/N)}%</td></tr>`;
+      t2 += `<tr${(maxFilm > 0 && s.film === maxFilm) ? ' class="winner"' : ''}><td>${label}</td><td>${s.film}/${N}</td><td>${Math.round(100*s.film/N)}%</td></tr>`;
     }
     if (noneFilm > 0) t2 += `<tr><td style="color:#aaa">Ни один</td><td style="color:#aaa">${noneFilm}/${N}</td><td>—</td></tr>`;
     t2 += '</tbody></table></div>';
@@ -415,13 +491,11 @@ $('finishBtn').onclick = () => {
       cards += `<div class="rev-card"><div class="rev-head"><span>Сцена ${i+1} · ${sc.film}${sc.genre ? ' · ' + sc.genre : ''}</span><small>Вкус: ${a.rank.join(' > ')} · Плёнка: ${fTxt}</small></div><div class="rev-grid">`;
       for (const lbl of LABELS) {
         const eng = sc.map[lbl];
-        const engName = reveal.engines[eng];
         const place = a.rank.indexOf(lbl) + 1;
         const isFilm = a.film.includes(lbl);
-        const src = imgUrl(i, lbl);
         let badges = `<span class="badge b-r${place}">${place}-е место</span>`;
         if (isFilm) badges += '<span class="badge b-film-yes">✓ Плёнка</span>';
-        cards += `<div class="rev-item${place===1?' first-taste':''}${isFilm?' first-film':''}"><img src="${src}" loading="lazy" onclick="window.__openRev(${i},'${lbl}')" alt="${lbl}"><div><b>${lbl}: ${engName}</b></div><div style="margin-top:4px">${badges}</div></div>`;
+        cards += `<div class="rev-item${place===1?' first-taste':''}${isFilm?' first-film':''}"><img src="${imgUrl(i, lbl)}" loading="lazy" onclick="window.__openRev(${i},'${lbl}')" alt="${lbl}"><div><b>${lbl}: ${reveal.engines[eng]}</b></div><div style="margin-top:4px">${badges}</div></div>`;
       }
       cards += '</div></div>';
     });
@@ -430,14 +504,14 @@ $('finishBtn').onclick = () => {
   lastSummary = buildSummaryText(reveal, stats, noneFilm);
   $('codeText').value = lastSummary.text;
   $('quizMain').style.display = 'none';
-  document.querySelector('footer').style.display = 'none';
+  $('compareFooter').style.display = 'none';
   $('results').style.display = 'block';
   window.scrollTo(0, 0);
 };
 $('backBtn').onclick = () => {
   $('results').style.display = 'none';
   $('quizMain').style.display = 'block';
-  document.querySelector('footer').style.display = 'flex';
+  $('compareFooter').style.display = 'flex';
 };
 $('copyBtn').onclick = async () => {
   if (!lastSummary) return;
@@ -449,10 +523,154 @@ $('download').onclick = () => {
   if (!lastSummary) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(lastSummary.payload, null, 2)], {type: 'application/json'}));
-  a.download = 'votes_pack7_' + lastSummary.name.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.json';
+  a.download = 'votes_pack8_compare_' + lastSummary.name.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
+
+// ===== MODE 2: TURING (REAL FILM OR SIMULATION) =====
+function updateTuringUI() {
+  const ans = tAnswers[tPos];
+  $('tBtnReal').setAttribute('aria-pressed', String(ans === 'real'));
+  $('tBtnSim').setAttribute('aria-pressed', String(ans === 'sim'));
+  const count = tAnswers.filter(Boolean).length;
+  $('tStatus').textContent = 'Отмечено ' + count + ' из ' + TN + (storage ? ' · прогресс сохраняется' : '');
+  $('tAdvance').disabled = !ans || count === TN;
+  $('tAdvance').textContent = tPos === TN - 1 ? 'К пропущенному' : 'Далее →';
+  $('tFinishBtn').textContent = count === TN ? 'Показать результаты ✓' : 'Показать результаты (' + count + '/' + TN + ')';
+}
+function showTuring() {
+  $('tCounter').textContent = (tPos + 1) + ' / ' + TN;
+  $('tPrev').disabled = tPos === 0;
+  $('tNext').disabled = tPos === TN - 1;
+  $('tScale').setAttribute('aria-pressed', String(tZoom));
+  $('tView').className = tZoom ? 'zoom' : '';
+  const fig = document.createElement('figure');
+  const pane = document.createElement('button');
+  const im = new Image();
+  pane.className = 'pane t-pane';
+  im.alt = 'Кадр ' + (tPos + 1);
+  im.onload = () => { if (tZoom) pane.scrollTo((im.width - pane.clientWidth)/2, (im.height - pane.clientHeight)/2); };
+  im.src = tImgUrl(tPos);
+  pane.append(im);
+  pane.onclick = () => openLightbox({ kind: 'turing', cardIdx: tPos, revealCard: null });
+  fig.append(pane);
+  $('tView').replaceChildren(fig);
+  updateTuringUI();
+}
+function moveTuring(i) { if (i >= 0 && i < TN) { tPos = i; tZoom = false; save(); showTuring(); } }
+function answerTuring(val) {
+  tAnswers[tPos] = val;
+  save();
+  updateTuringUI();
+}
+$('tBtnReal').onclick = () => answerTuring('real');
+$('tBtnSim').onclick = () => answerTuring('sim');
+$('tPrev').onclick = () => moveTuring(tPos - 1);
+$('tNext').onclick = () => moveTuring(tPos + 1);
+$('tAdvance').onclick = () => moveTuring(tPos < TN - 1 ? tPos + 1 : tAnswers.findIndex(x => !x));
+$('tScale').onclick = () => { tZoom = !tZoom; showTuring(); };
+
+let lastTuringSummary = null, cachedTuring = null;
+window.__openTRev = i => openLightbox({ kind: 'turing', cardIdx: i, revealCard: cachedTuring ? cachedTuring.cards[i] : null });
+
+$('tFinishBtn').onclick = () => {
+  const missing = tAnswers.findIndex(x => !x);
+  if (missing >= 0) { moveTuring(missing); alert('Выбери «Настоящая плёнка» или «Симуляция» на кадре ' + (missing + 1)); return; }
+  const rev = cachedTuring = decodeB64Json(CFG.turingReveal);
+  if (!rev) return;
+  let correct = 0, realTotal = 0, realOk = 0, simTotal = 0, simFooled = 0;
+  rev.cards.forEach((c, i) => {
+    const guess = tAnswers[i];
+    if (guess === c.truth) correct++;
+    if (c.truth === 'real') { realTotal++; if (guess === 'real') realOk++; }
+    else { simTotal++; if (guess === 'real') simFooled++; }
+  });
+  const accPct = Math.round(100 * correct / TN);
+  const fooledPct = simTotal ? Math.round(100 * simFooled / simTotal) : 0;
+  const realPct = realTotal ? Math.round(100 * realOk / realTotal) : 0;
+
+  $('tStatsWrap').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-num">${correct} / ${TN} (${accPct}%)</div><div class="kpi-sub">Общая точность угадывания (случайный уровень — 50%)</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:#f3dfa8">${simFooled} / ${simTotal} (${fooledPct}%)</div><div class="kpi-sub">Симуляций Film Color Studio v31 приняты за настоящую плёнку</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:#9ee0a4">${realOk} / ${realTotal} (${realPct}%)</div><div class="kpi-sub">Настоящих 35-мм сканов узнано верно</div></div>
+    </div>`;
+
+  let html = '';
+  rev.cards.forEach((c, i) => {
+    const guess = tAnswers[i];
+    const ok = guess === c.truth;
+    const truthBadge = c.truth === 'real' ? '<span class="badge b-film-yes">Настоящая плёнка</span>' : '<span class="badge b-sim">Симуляция v31</span>';
+    const guessBadge = ok ? '<span class="badge b-film-yes">Угадано</span>' : '<span class="badge b-miss">Ответ: ' + (guess === 'real' ? 'Плёнка' : 'Симуляция') + '</span>';
+    html += `<div class="rev-item ${ok ? 't-ok' : 't-miss'}"><img src="${tImgUrl(i)}" loading="lazy" onclick="window.__openTRev(${i})" alt="Кадр ${i+1}"><div><b>#${i+1} · ${c.label}</b></div><div style="font-size:12px;color:#9a9a9a;margin:3px 0">${c.note}</div><div>${truthBadge}${guessBadge}</div></div>`;
+  });
+  $('tBreakdown').innerHTML = html;
+
+  const name = $('judge').value.trim() || 'Аноним';
+  const compact = tAnswers.map((g, i) => (i+1) + ':' + (g === 'real' ? 'R' : 'S')).join(' ');
+  const text = [
+    `Плёнка или Симуляция (${name}):`,
+    `• Точность: ${correct}/${TN} (${accPct}%)`,
+    `• Симуляций v31 принято за плёнку: ${simFooled}/${simTotal} (${fooledPct}%)`,
+    `• Реальных сканов узнано: ${realOk}/${realTotal} (${realPct}%)`,
+    `${TEST_ID}_turing | ${name} | ${compact}`
+  ].join('\n');
+  lastTuringSummary = { name, text, payload: { test: TEST_ID, mode: 'turing', name, answers: tAnswers } };
+  $('tCodeText').value = text;
+  $('tMain').style.display = 'none';
+  $('tFooter').style.display = 'none';
+  $('tResults').style.display = 'block';
+  window.scrollTo(0, 0);
+};
+$('tBackBtn').onclick = () => {
+  $('tResults').style.display = 'none';
+  $('tMain').style.display = 'block';
+  $('tFooter').style.display = 'flex';
+};
+$('tCopyBtn').onclick = async () => {
+  if (!lastTuringSummary) return;
+  $('tCodeText').select();
+  try { await navigator.clipboard.writeText(lastTuringSummary.text); $('tCopyBtn').textContent = 'Скопировано!'; setTimeout(() => $('tCopyBtn').textContent = 'Скопировать итог для Telegram', 2000); }
+  catch { alert('Выдели и скопируй текст в поле ниже.'); }
+};
+$('tDownload').onclick = () => {
+  if (!lastTuringSummary) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(lastTuringSummary.payload, null, 2)], {type: 'application/json'}));
+  a.download = 'votes_pack8_turing_' + lastTuringSummary.name.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+
+// ===== KEYBOARD =====
+document.onkeydown = e => {
+  if (lbState) {
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (lbState.kind === 'compare') {
+      if (LABELS[Number(e.key) - 1]) { lbState.label = LABELS[Number(e.key) - 1]; renderLightbox(); return; }
+      if (e.key === 'ArrowRight') { lbState.label = LABELS[(LABELS.indexOf(lbState.label) + 1) % LABELS.length]; renderLightbox(); return; }
+      if (e.key === 'ArrowLeft') { lbState.label = LABELS[(LABELS.indexOf(lbState.label) + LABELS.length - 1) % LABELS.length]; renderLightbox(); return; }
+    }
+    if (e.key === ' ' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); lbState.zoom = !lbState.zoom; renderLightbox(); return; }
+    return;
+  }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (mode === 'compare') {
+    if ($('results').style.display === 'block') return;
+    if (LABELS[Number(e.key) - 1]) select(LABELS[Number(e.key) - 1]);
+    if (e.key === 'ArrowRight') move(pos + 1);
+    if (e.key === 'ArrowLeft') move(pos - 1);
+  } else {
+    if ($('tResults').style.display === 'block') return;
+    if (e.key === '1') answerTuring('real');
+    if (e.key === '2') answerTuring('sim');
+    if (e.key === 'ArrowRight') moveTuring(tPos + 1);
+    if (e.key === 'ArrowLeft') moveTuring(tPos - 1);
+    if (e.key === ' ') { e.preventDefault(); tZoom = !tZoom; showTuring(); }
+  }
+};
+
 try { $('judge').value = localStorage.getItem(TEST_ID + '/name') || ''; } catch { storage = false; }
 $('judge').onchange = () => { save(); };
 restore();
